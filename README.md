@@ -2,7 +2,7 @@
 
 A static, browser-only **3-axis CNC G-code crash auditor, deterministic milling feeds & speeds calculator, shop-rate cycle quote estimator, and interactive 3D toolpath simulator** built on the **Open Agentic Web** (`nsdeploy`) protocol.
 
-- **Live Demo:** https://rudra496.github.io/agentic-cnc-lab/
+- **Live Demo:** https://rudrasarker.is-a.dev/agentic-cnc-lab/
 - **License:** MIT (`LICENSE`)
 - **Author:** Rudra Sarker (Department of Industrial & Production Engineering, SUST)
 
