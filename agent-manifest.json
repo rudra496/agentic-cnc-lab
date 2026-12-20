@@ -1,0 +1,83 @@
+{
+  "brand": "Agentic CNC Lab Assistant",
+  "networks": [
+    {
+      "name": "cnc_copilot",
+      "front_man": "cnc_copilot_assistant",
+      "hocon": "./cnc_copilot.network.json",
+      "description": "Audit 3-axis G-code for tool crashes, compute deterministic milling feeds & speeds, quote cycle time, and simulate programs live in the 3D browser viewport.",
+      "tags": [
+        "agentified-website",
+        "cnc",
+        "gcode",
+        "manufacturing",
+        "engineering"
+      ],
+      "sample_queries": [
+        "Audit the currently loaded CNC program for crashes and estimate its cycle time and cost.",
+        "Calculate feeds and speeds for 6061 aluminum with a 6 mm 3-flute carbide endmill at 2 mm depth of cut.",
+        "Load the crash audit demo program and explain every safety violation.",
+        "Can you stream this G-code directly to my physical GRBL machine over USB?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Read-only G-code auditing and feeds/speeds calculations are exposed to peer agentic sites via bridge/bridge-actions.js."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "cnc_copilot",
+    "front_man": "cnc_copilot_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0369a1"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "cnc_copilot",
+        "front_man": "cnc_copilot_assistant",
+        "aliases": [
+          "cnc_copilot",
+          "cnc_copilot_assistant"
+        ],
+        "url": "cnc_copilot"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_cnc_state",
+      "inspect_gcode_program",
+      "calculate_feeds_and_speeds",
+      "load_preset_program",
+      "load_gcode_program"
+    ]
+  }
+}

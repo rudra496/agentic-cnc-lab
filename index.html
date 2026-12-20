@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agentic CNC Lab — 3-Axis G-Code Auditor, Feeds &amp; Speeds, &amp; AI Copilot</title>
+    <meta
+      name="description"
+      content="Deterministic 3-axis CNC G-code crash auditor, milling feeds and speeds calculator, shop-rate cycle quote, and interactive 3D toolpath simulator built for the Open Agentic Web."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="script.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">OPEN AGENTIC WEB &middot; NSDEPLOY STATIC BUNDLE</span>
+          <h1>Agentic CNC Lab</h1>
+          <p class="subtitle">
+            Simulate 3-axis milling toolpaths, catch rapid plunges and envelope breaches before breaking an endmill,
+            compute deterministic feeds &amp; speeds, and talk to an embedded AI copilot grounded in live machine state.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <a class="cta primary" href="#assistant">Ask CNC Copilot</a>
+          <a class="cta ghost" href="https://github.com/rudra496/agentic-cnc-lab" target="_blank" rel="noopener">Source (MIT)</a>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="panel viewport-panel" aria-labelledby="sim-heading">
+          <div class="panel-head">
+            <h2 id="sim-heading">3-Axis Toolpath Simulator</h2>
+            <div class="view-tabs" role="group" aria-label="Projection view">
+              <button type="button" class="tab-btn active" data-view="iso">ISO</button>
+              <button type="button" class="tab-btn" data-view="top">TOP</button>
+              <button type="button" class="tab-btn" data-view="side">SIDE</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="cnc-canvas" width="760" height="400" aria-label="Interactive 3-axis CNC toolpath preview"></canvas>
+          </div>
+
+          <div class="dro-bar" aria-label="Digital readout">
+            <div class="dro-cell"><span>X (mm)</span><strong id="dro-x">0.00</strong></div>
+            <div class="dro-cell"><span>Y (mm)</span><strong id="dro-y">0.00</strong></div>
+            <div class="dro-cell"><span>Z (mm)</span><strong id="dro-z">0.00</strong></div>
+            <div class="dro-cell"><span>FEED</span><strong id="dro-f">0</strong></div>
+            <div class="dro-cell"><span>RPM</span><strong id="dro-s">0</strong></div>
+          </div>
+
+          <div class="sim-controls">
+            <button type="button" id="btn-play" class="btn secondary">&#9208; Pause</button>
+            <button type="button" id="btn-reset" class="btn ghost-btn">&#8634; Restart</button>
+            <span class="envelope-note">Envelope: 400 &times; 300 &times; 160 mm &middot; Stock: 100 &times; 80 &times; 20 mm</span>
+          </div>
+        </section>
+
+        <section class="panel control-panel" aria-labelledby="gcode-heading">
+          <div class="panel-head">
+            <h2 id="gcode-heading">Program &amp; Safety Audit</h2>
+            <span id="audit-verdict" class="badge ok">PENDING</span>
+          </div>
+
+          <label class="field-label" for="preset-select">Preset Program</label>
+          <select id="preset-select" class="input"></select>
+
+          <label class="field-label" for="gcode-input">3-Axis G-Code Editor</label>
+          <textarea id="gcode-input" class="code-box" rows="9" spellcheck="false" aria-label="G-code program editor"></textarea>
+
+          <button type="button" id="btn-audit" class="btn primary-btn full">Load &amp; Audit G-Code</button>
+
+          <div class="audit-box" aria-live="polite">
+            <p id="audit-summary" class="audit-summary">Waiting for initial audit&hellip;</p>
+            <ul id="audit-warnings" class="warn-list"></ul>
+          </div>
+        </section>
+
+        <section class="panel feeds-panel" aria-labelledby="feeds-heading">
+          <div class="panel-head">
+            <h2 id="feeds-heading">Deterministic Feeds &amp; Speeds Calculator</h2>
+            <span class="badge neutral">ISO Milling</span>
+          </div>
+
+          <div class="feeds-grid">
+            <div>
+              <label class="field-label" for="mat-select">Workpiece Material</label>
+              <select id="mat-select" class="input"></select>
+            </div>
+            <div>
+              <label class="field-label" for="tool-dia">Tool Diameter (mm)</label>
+              <input id="tool-dia" class="input" type="number" min="0.1" max="50" step="0.5" value="6" />
+            </div>
+            <div>
+              <label class="field-label" for="tool-flutes">Flutes</label>
+              <input id="tool-flutes" class="input" type="number" min="1" max="12" step="1" value="3" />
+            </div>
+            <div>
+              <label class="field-label" for="tool-doc">Depth of Cut (mm)</label>
+              <input id="tool-doc" class="input" type="number" min="0.1" max="100" step="0.5" value="2" />
+            </div>
+            <div class="feeds-btn-col">
+              <button type="button" id="btn-calc-feeds" class="btn primary-btn full">Compute</button>
+            </div>
+          </div>
+
+          <div id="feeds-output" class="feeds-result" aria-live="polite">Calculating default parameters&hellip;</div>
+        </section>
+
+        <section class="panel limits-panel" aria-labelledby="limits-heading">
+          <h2 id="limits-heading">Scope &amp; Peer Bridge</h2>
+          <p class="muted-text">
+            Every calculation runs deterministically in pure browser JavaScript with zero server dependency.
+            Three read-only actions (<code>get_cnc_state</code>, <code>inspect_gcode_program</code>,
+            <code>calculate_feeds_and_speeds</code>) are exposed to peer agentic websites via
+            <code>bridge/action-bridge.html</code>.
+          </p>
+          <p class="muted-text">
+            <strong>Not supported:</strong> Direct USB/serial streaming to physical GRBL/LinuxCNC controllers,
+            automated CAD/STEP/STL CAM generation, 5-axis simultaneous kinematics, or live shop booking/payments.
+          </p>
+        </section>
+      </main>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <div class="assistant-head">
+          <h2 id="assistant-heading">Ask Agentic CNC Lab</h2>
+          <p>Audit G-code for rapid plunges and envelope breaches, calculate milling feeds and speeds, quote cycle time, or switch the live 3D simulator via natural language.</p>
+          <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+          <p id="assistant-status" role="status">Connecting the assistant&hellip; If this message stays, the assistant could not load. You can still use the page directly.</p>
+        </div>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Built by Rudra Sarker (SUST IPE) &middot; MIT License</span>
+        <span>
+          <a href="./agent-manifest.json">agent-manifest.json</a> &middot;
+          <a href="./.well-known/nsdeploy.json">nsdeploy.json</a> &middot;
+          <a href="./cnc_copilot.network.json">cnc_copilot.network.json</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>
